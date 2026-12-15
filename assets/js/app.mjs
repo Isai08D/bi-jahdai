@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const mobile = matchMedia("(max-width: 790px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const vistas = new Map();
-const instancias = [];
+const graficos = new Map();
 let datos, actual = "resumen", filtroDefs = [];
 const lectura = (k, defecto) => { try { return localStorage.getItem(k) ?? defecto; } catch { return defecto; } };
 const guardar = (k,v) => { try { localStorage.setItem(k,v); } catch { /* Persistencia opcional. */ } };
@@ -134,14 +134,16 @@ $("filters").addEventListener("reset",e => {
 });
 
 function dibujarContenido() {
-  for (const chart of instancias.splice(0)) chart.dispose();
+  resize.disconnect();
+  for (const {chart} of graficos.values()) chart?.dispose();
+  graficos.clear();
   const v = vistaDe(actual,datos,vistas.get(actual));
   $("subtitle").textContent = v.sub;
   $("status").classList.remove("error");
   $("status").textContent = v.aviso || "";
   $("kpis").replaceChildren(...v.cards.map(pintarTarjeta));
-  $("charts").replaceChildren();
-  for (const spec of v.charts) pintarGrafico(spec);
+  $("charts").replaceChildren(...v.charts.map(pintarGrafico));
+  for (const plot of graficos.keys()) resize.observe(plot);
   $("tables").replaceChildren(...v.tables.map(spec=>pintarTabla(spec)));
   if (actual === "acerca") {
     const a = element("a",null,"Referencia de la metodología HEFESTO");
@@ -252,15 +254,12 @@ function pintarGrafico(spec) {
   plot.setAttribute("role","img");
   plot.setAttribute("aria-label",spec.titulo+"; consulta los datos del gráfico para obtener valores exactos");
   panel.append(head,plot);
-  $("charts").append(panel);
   const existen = spec.filas.some(r => spec.series.some(s => Number.isFinite(r[s.k])));
   if (!existen || !window.echarts) {
     plot.classList.add("empty");
     plot.textContent = existen ? "El gráfico no se pudo cargar. Consulta los datos del gráfico." : "Sin datos para los filtros actuales.";
   } else {
-    const chart = window.echarts.init(plot,null,{renderer:"canvas"});
-    instancias.push(chart);
-    chart.setOption(opcionesGrafico(spec));
+    graficos.set(plot,{spec,chart:null});
   }
   const details = element("details","chart-details");
   details.append(element("summary",null,"Datos del gráfico"));
@@ -270,6 +269,7 @@ function pintarGrafico(spec) {
       ...spec.series.map(s=>({k:s.k,label:s.nombre,tipo:spec.unidad}))],
   },true));
   panel.append(details);
+  return panel;
 }
 
 function opcionesGrafico(spec) {
@@ -320,8 +320,21 @@ function opcionesGrafico(spec) {
     xAxis:horizontal?quantity:category,yAxis:horizontal?category:quantity,series};
 }
 
-const resize = new ResizeObserver(() => instancias.forEach(chart=>chart.resize()));
-resize.observe($("charts"));
+const resize = new ResizeObserver(entries => {
+  for (const {target,contentRect} of entries) {
+    const grafico = graficos.get(target);
+    const width = Math.floor(contentRect.width);
+    const height = Math.floor(contentRect.height);
+    if (!grafico || !width || !height) continue;
+    const {chart,spec} = grafico;
+    if (!chart) {
+      grafico.chart = window.echarts.init(target,null,{renderer:"canvas",width,height});
+      grafico.chart.setOption(opcionesGrafico(spec));
+    } else if (chart.getWidth() !== width || chart.getHeight() !== height) {
+      chart.resize({width,height});
+    }
+  }
+});
 
 async function cargar() {
   $("status").textContent = "Cargando los datos del portal…";
