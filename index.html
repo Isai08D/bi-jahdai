@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es-PE" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Portal ejecutivo de BI-JAHDAI. Histórico sintético, POA y proyecciones para la toma de decisiones.">
+  <meta name="color-scheme" content="light dark">
+  <title>BI-JAHDAI | Portal ejecutivo</title>
+  <link rel="icon" href="./assets/img/jahdai.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/css/portal.css">
+  <script src="./assets/vendor/echarts-5.6.0.min.js" defer></script>
+  <script type="module" src="./assets/js/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <aside class="sidebar" id="sidebar" aria-label="Secciones del portal">
+    <a class="brand" href="#resumen" aria-label="BI-JAHDAI, resumen ejecutivo">
+      <span class="brand-mark" aria-hidden="true">J</span><span class="brand-text">BI-JAHDAI<small>Inteligencia de negocios</small></span>
+    </a>
+    <nav id="navigation" aria-label="Navegación principal"></nav>
+    <div class="sidebar-footer"><span class="sidebar-dot" aria-hidden="true"></span><span class="brand-text">Edición académica <small>UNHEVAL</small></span></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="workspace">
+    <header class="topbar">
+      <button type="button" id="menu" class="icon-button" aria-label="Contraer menú" aria-controls="sidebar" aria-expanded="true"><span aria-hidden="true">☰</span></button>
+      <div class="breadcrumbs"><span>Portal ejecutivo</span><span aria-hidden="true">/</span><strong id="breadcrumb">Resumen</strong></div>
+      <div class="header-actions">
+        <span class="status-tag"><span aria-hidden="true"></span>Corte público</span>
+        <button type="button" id="theme" class="icon-button" aria-label="Activar modo oscuro" aria-pressed="false"><span aria-hidden="true">◐</span></button>
+      </div>
+    </header>
+    <main id="contenido" tabindex="-1">
+      <div class="heading">
+        <div><span id="nature" class="nature">Histórico sintético</span><h1 id="title" tabindex="-1">Resumen ejecutivo</h1>
+          <p id="subtitle">Ventas, rentabilidad y gestión de Mueblería JAHDAI.</p></div>
+        <span id="cutoff" class="cutoff"></span>
+      </div>
+      <form id="filters" class="filters" aria-label="Filtros del análisis" hidden>
+        <div id="filter-fields" class="filter-fields"></div>
+        <button type="reset" class="reset">Restablecer</button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite">Cargando los datos del portal…</p>
+      <section id="kpis" class="kpi-grid" aria-label="Indicadores clave"></section>
+      <section id="charts" class="charts-grid" aria-label="Gráficos interactivos"></section>
+      <div id="tables" class="tables-grid"></div>
+      <noscript><p>Activa JavaScript para usar los filtros y gráficos del portal.</p></noscript>
+    </main>
+    <footer class="footer"><span>BI-JAHDAI · Universidad Nacional Hermilio Valdizán</span><span>Inteligencia de Negocios · Datos sintéticos</span></footer>
+  </div>
+</body>
+</html>
